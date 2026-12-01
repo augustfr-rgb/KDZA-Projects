@@ -1,0 +1,431 @@
+/*==============================================================================
+  KDZA / KYOCERA - UNIVERSAL THEME FOR LASERFICHE FORMS 12 (CLASSIC DESIGNER)
+  File    : KDZA-Kyocera-Theme.css
+  Palette : Kyocera CI guideline - Colour palette
+  ------------------------------------------------------------------------------
+  HOW TO USE (every form)
+    1. Open the form in Classic Designer > CSS and JavaScript > CSS tab.
+    2. Paste THIS FILE FIRST, at the very top.
+    3. Paste the form's own CSS (card layout, slider accents, etc.) BELOW it.
+    4. Save, publish and hard refresh the form (Ctrl + F5).
+
+  TO REBRAND: change the hex values in section 0. Everything else follows.
+  v3 : + 13 Submit / Approve / Reject / Save colours (dark text on green)
+       + 14 Laserfiche default task comment box hidden on every form
+       + 11 Classic (Parsley) validation messages and fields in orange
+
+  SECTIONS
+    0  Palette variables            7  Tables and collections
+    1  Page shell                   8  Uploads
+    2  Header, stage pill, rail     9  Sliders (shared skeleton)
+    3  Cards and section headings  10  Notes, chips and tiles
+    4  Field labels and inputs     11  Validation and errors
+    5  Grid width classes          12  Responsive
+    6  Buttons                    13  Laserfiche action buttons (v3)
+                                  14  Default comment box hidden (v3)
+==============================================================================*/
+
+
+/*------------------------------------------------------------ 0. PALETTE ---*/
+:root{
+  /* Kyocera CI colours */
+  --ky-band:    #D4D4D4;   /* Brand band  - header band, card + table headings  */
+  --ky-dark:    #282828;   /* Text ink    - body text, and text on the grey band */
+  --ky-light:   #F2F2F2;   /* Light Grey  - page background, read-only          */
+  --ky-purple:  #6E3CBE;   /* Purple      - primary buttons, focus, active      */
+  --ky-blue:    #0A9BCD;   /* Blue        - information                         */
+  --ky-yellow:  #F5B400;   /* Yellow      - attention / pending                 */
+  --ky-orange:  #F06400;   /* Orange      - errors, rework, action required     */
+  --ky-green:   #00B176;   /* CSR Green   - approved / completed / on           */
+
+  /* Supporting neutrals */
+  --ky-mid:     #7E7E7E;
+  --ky-line:    #E3E3E3;
+  --ky-white:   #FFFFFF;
+
+  /* Tints (soft fills that keep text readable) */
+  --ky-purple-tint: #EFE9F8;
+  --ky-blue-tint:   #E3F4FA;
+  --ky-yellow-tint: #FEF5D9;
+  --ky-orange-tint: #FDEBDD;
+  --ky-green-tint:  #DDF6EC;
+
+  /* Shape and rhythm */
+  --ky-radius:    8px;
+  --ky-radius-lg: 12px;
+  --ky-pill:      999px;
+  --ky-shadow:    0 1px 4px rgba(40,40,40,.10);
+  --ky-focus:     0 0 0 3px rgba(110,60,190,.25);
+  --ky-font:      "Segoe UI", Arial, Helvetica, sans-serif;
+}
+
+
+/*------------------------------------------------------------ 1. PAGE SHELL --*/
+html, body,
+.lf-form-contents,
+.form-q-container{
+  background:var(--ky-light) !important;
+  font-family:var(--ky-font);
+  color:var(--ky-dark);
+}
+*, *:before, *:after{ box-sizing:border-box; }
+
+.cf-formwrap{
+  width:98% !important;
+  max-width:1280px !important;
+  margin:12px auto !important;
+  background:var(--ky-light) !important;
+  border-radius:var(--ky-radius-lg);
+}
+.poweredby{ display:none !important; }
+
+/* Links */
+a, .cf-formwrap a{ color:var(--ky-purple); }
+a:hover, .cf-formwrap a:hover{ color:var(--ky-dark); }
+
+
+/*------------------------------------ 2. HEADER, STAGE PILL AND STAGE RAIL ---*/
+.kdza-header{
+  max-width:1280px; margin:0 auto 16px;
+  background:var(--ky-band); color:var(--ky-dark);
+  border-bottom:4px solid var(--ky-purple);
+  border-radius:var(--ky-radius-lg);
+  padding:16px 22px;
+  box-shadow:var(--ky-shadow);
+}
+.kdza-header h1, .kdza-header h2{
+  margin:0; color:var(--ky-dark);
+  font-size:20px; font-weight:700; letter-spacing:.2px;
+}
+.kdza-header .kdza-sub{ margin:4px 0 0; font-size:13px; color:var(--ky-dark); }
+
+.kdza-pill, .kdza-header .kdza-pill{
+  display:inline-block; vertical-align:middle;
+  background:var(--ky-purple); color:var(--ky-white);
+  font-size:12px; font-weight:700; letter-spacing:.4px;
+  border-radius:var(--ky-pill); padding:4px 16px; margin-left:12px;
+}
+.kdza-pill.done{ background:var(--ky-green);  color:var(--ky-dark); }
+.kdza-pill.hold{ background:var(--ky-yellow); color:var(--ky-dark); }
+.kdza-pill.stop{ background:var(--ky-orange); color:var(--ky-white); }
+
+.kdza-rail, .kdzaRail{
+  position:relative; display:flex; align-items:flex-start;
+  max-width:1280px; margin:0 auto 16px;
+  background:var(--ky-white); border:1px solid var(--ky-line);
+  border-radius:var(--ky-radius); padding:16px 12px 12px; overflow-x:auto;
+}
+.kdza-rail .kdza-rail-step, .kdzaRail .kdza-step{
+  position:relative; flex:1 1 0; min-width:96px; text-align:center;
+  font-size:12px; color:var(--ky-mid);
+}
+.kdza-rail .kdza-rail-step:before, .kdzaRail .kdza-step:before{
+  content:""; position:absolute; top:11px; left:-50%; width:100%; height:3px;
+  background:var(--ky-line); z-index:0;
+}
+.kdza-rail .kdza-rail-step:first-child:before, .kdzaRail .kdza-step:first-child:before{ display:none; }
+.kdza-rail .kdza-rail-step.done:before, .kdza-rail .kdza-rail-step.now:before,
+.kdzaRail .kdza-step.done:before,       .kdzaRail .kdza-step.now:before{ background:var(--ky-purple); }
+.kdza-rail .kdza-rail-step.now{ color:var(--ky-dark); font-weight:700; }
+.kdza-rail .kdza-rail-step.done{ color:var(--ky-dark); }
+.kdza-rail .kdza-rail-dot{
+  position:relative; z-index:1; display:inline-block;
+  width:22px; height:22px; line-height:22px; border-radius:50%;
+  background:var(--ky-line); color:var(--ky-mid); font-size:11px; font-weight:700;
+}
+.kdza-rail .kdza-rail-step.done .kdza-rail-dot{ background:var(--ky-green);  color:var(--ky-dark); }
+.kdza-rail .kdza-rail-step.now  .kdza-rail-dot{ background:var(--ky-purple); color:var(--ky-white); box-shadow:var(--ky-focus); }
+
+
+/*------------------------------------------ 3. CARDS AND SECTION HEADINGS ---*/
+.kdza-card, .kdza-comments{
+  max-width:1280px; margin:0 auto 16px;
+  background:var(--ky-white);
+  border:1px solid var(--ky-line);
+  border-top:4px solid var(--ky-purple);
+  border-radius:var(--ky-radius-lg);
+  box-shadow:var(--ky-shadow);
+  padding:0 0 12px; overflow:hidden;
+}
+.kdza-card > h2, .kdza-card > h3, .kdza-card .kdza-card-title,
+.kdza-comments > h2, .kdza-comments > h3{
+  margin:0 0 12px; padding:12px 18px;
+  background:var(--ky-band); color:var(--ky-dark);
+  font-size:16px; font-weight:700; letter-spacing:.2px;
+}
+
+/* Native Laserfiche section headers, so forms without custom cards still match */
+.cf-section > h2, .cf-section > h3, .cf-section-title, .cf-section .cf-section-header{
+  background:var(--ky-band) !important; color:var(--ky-dark) !important;
+  border-radius:var(--ky-radius) var(--ky-radius) 0 0;
+  padding:10px 16px !important; font-weight:700;
+}
+
+
+/*---------------------------------------------- 4. FIELD LABELS AND INPUTS --*/
+.cf-field label, .cf-field .cf-label, .lf-label{
+  color:var(--ky-dark); font-size:13px; font-weight:600;
+}
+.cf-field .cf-required, .cf-field .required, .cf-field label .req{ color:var(--ky-orange); }
+
+input[type="text"], input[type="number"], input[type="email"], input[type="tel"],
+input[type="date"], input[type="time"], input[type="password"], input[type="search"],
+input[type="url"], select, textarea{
+  background:var(--ky-white) !important;
+  color:var(--ky-dark) !important;
+  border:1px solid #B4B4B4 !important;
+  border-radius:var(--ky-radius) !important;
+  padding:8px 12px !important;
+  font-family:var(--ky-font); font-size:14px;
+  transition:border-color .15s, box-shadow .15s;
+}
+textarea{ min-height:84px; }
+
+input:hover, select:hover, textarea:hover{ border-color:var(--ky-mid) !important; }
+
+input:focus, select:focus, textarea:focus{
+  outline:none !important;
+  border-color:var(--ky-purple) !important;
+  box-shadow:var(--ky-focus) !important;
+}
+::placeholder{ color:var(--ky-mid); opacity:1; }
+
+/* Read-only and disabled: Light Grey, calm, still readable */
+input[readonly], textarea[readonly], select[disabled], input[disabled], textarea[disabled]{
+  background:var(--ky-light) !important;
+  color:var(--ky-dark) !important;
+  border-color:var(--ky-line) !important;
+  cursor:default;
+}
+
+/* Checkboxes and radios */
+input[type="checkbox"], input[type="radio"]{ accent-color:var(--ky-purple); }
+
+
+/*------------------------------------------------------ 5. GRID WIDTH CLASSES -*/
+/* Put on the CSS Class box of each field. Same names the KDZA forms already use. */
+.c3, .c4, .c6, .c8, .c12{ float:left; padding:0 8px; }
+.c3{ width:25%; }
+.c4{ width:33.333%; }
+.c6{ width:50%; }
+.c8{ width:66.666%; }
+.c12{ width:100%; clear:both; }
+
+.TwoPerLine{ width:50%; float:left; padding:0 8px; }
+.ThreePerLine{ width:33.333%; float:left; padding:0 8px; }
+.FourPerLine{ width:25%; float:left; padding:0 8px; }
+.FivePerLine{ width:20%; float:left; padding:0 8px; }
+.NewLine{ clear:both; }
+
+.TwoPerLine input, .TwoPerLine select, .TwoPerLine textarea,
+.ThreePerLine input, .ThreePerLine select, .ThreePerLine textarea,
+.FourPerLine input, .FourPerLine select, .FourPerLine textarea,
+.FivePerLine input, .FivePerLine select, .FivePerLine textarea,
+.c3 input, .c3 select, .c3 textarea, .c4 input, .c4 select, .c4 textarea,
+.c6 input, .c6 select, .c6 textarea, .c8 input, .c8 select, .c8 textarea{ width:100% !important; }
+
+
+/*---------------------------------------------------------------- 6. BUTTONS -*/
+button, input[type="button"], input[type="submit"], .cf-button, .Button,
+.cf-formwrap .btn{
+  background:var(--ky-purple) !important;
+  color:var(--ky-white) !important;
+  border:1px solid var(--ky-purple) !important;
+  border-radius:var(--ky-pill) !important;
+  padding:9px 24px !important;
+  font-family:var(--ky-font); font-size:14px; font-weight:700; letter-spacing:.3px;
+  cursor:pointer;
+  transition:background .15s, border-color .15s, box-shadow .15s;
+}
+button:hover, input[type="button"]:hover, input[type="submit"]:hover,
+.cf-button:hover, .Button:hover{
+  background:var(--ky-band) !important;
+  border-color:var(--ky-band) !important;
+  color:var(--ky-dark) !important;
+}
+button:focus, input[type="button"]:focus, input[type="submit"]:focus{
+  outline:none; box-shadow:var(--ky-focus);
+}
+button[disabled], input[type="button"][disabled], input[type="submit"][disabled]{
+  background:var(--ky-line) !important; border-color:var(--ky-line) !important;
+  color:var(--ky-mid) !important; cursor:not-allowed;
+}
+
+/* Secondary / reject style - add class "kdza-btn-secondary" or "kdza-btn-danger" */
+.kdza-btn-secondary{
+  background:var(--ky-white) !important; color:var(--ky-purple) !important;
+  border:1px solid var(--ky-purple) !important;
+}
+.kdza-btn-secondary:hover{ background:var(--ky-purple-tint) !important; color:var(--ky-purple) !important; }
+.kdza-btn-danger{ background:var(--ky-orange) !important; border-color:var(--ky-orange) !important; }
+.kdza-btn-danger:hover{ background:var(--ky-band) !important; border-color:var(--ky-band) !important; color:var(--ky-dark) !important; }
+
+
+/*------------------------------------------------- 7. TABLES AND COLLECTIONS -*/
+table, .cf-table{
+  width:100%; border-collapse:collapse; background:var(--ky-white);
+  border:1px solid var(--ky-line); border-radius:var(--ky-radius); overflow:hidden;
+}
+table th, .cf-table th{
+  background:var(--ky-band) !important; color:var(--ky-dark) !important;
+  padding:9px 12px; font-size:13px; font-weight:700; text-align:left;
+  border:0 !important;
+}
+table td, .cf-table td{
+  padding:8px 12px; border-top:1px solid var(--ky-line); color:var(--ky-dark);
+}
+table tbody tr:nth-child(even) td{ background:#FAFAFA; }
+table tbody tr:hover td{ background:var(--ky-purple-tint); }
+
+/* Collection items (cards) */
+.cf-collection-item, .cf-repeater-item{
+  background:var(--ky-white); border:1px solid var(--ky-line);
+  border-left:4px solid var(--ky-purple);
+  border-radius:var(--ky-radius); padding:10px 12px; margin-bottom:10px;
+}
+
+
+/*-------------------------------------------------------------- 8. UPLOADS --*/
+.cf-fileupload, .cf-upload, .fileupload{
+  background:var(--ky-white); border:2px dashed var(--ky-purple);
+  border-radius:var(--ky-radius); padding:12px;
+}
+.cf-fileupload:hover, .cf-upload:hover{ background:var(--ky-purple-tint); }
+
+
+/*----------------------------------------------- 9. SLIDERS (SHARED SKELETON) -
+  Sliders are built by the form's own JavaScript. This gives them the Kyocera
+  look; each form can add its own accent class on top.
+  data-tone = good | warn | bad | info   (same tones as the Form 01 sliders)
+----------------------------------------------------------------------------*/
+.kdza-slider{
+  background:var(--ky-white); border:1px solid var(--ky-line);
+  border-left:4px solid var(--ky-purple);
+  border-radius:var(--ky-radius); padding:10px 14px; margin-bottom:10px;
+}
+.kdza-slider .kdza-sl-label{ font-size:13px; font-weight:700; color:var(--ky-dark); }
+.kdza-sl-track{
+  position:relative; background:#EDEDED; border-radius:var(--ky-pill); height:36px;
+  display:flex; align-items:center;
+}
+.kdza-sl-opt{
+  flex:1; text-align:center; font-size:13px; font-weight:600;
+  color:var(--ky-mid); cursor:pointer; z-index:2;
+}
+.kdza-sl-opt.on, .kdza-sl-opt.active{ color:var(--ky-white); }
+.kdza-sl-thumb{
+  position:absolute; top:3px; bottom:3px; border-radius:var(--ky-pill);
+  background:var(--ky-purple); transition:left .2s ease, background .2s ease; z-index:1;
+}
+.kdza-sl-track[data-tone="good"] .kdza-sl-thumb{ background:var(--ky-green); }
+.kdza-sl-track[data-tone="warn"] .kdza-sl-thumb{ background:var(--ky-orange); }
+.kdza-sl-track[data-tone="bad"]  .kdza-sl-thumb{ background:var(--ky-orange); }
+.kdza-sl-track[data-tone="info"] .kdza-sl-thumb{ background:var(--ky-blue); }
+.kdza-sl-track[data-tone="wait"] .kdza-sl-thumb{ background:var(--ky-yellow); }
+.kdza-sl-track[data-tone="good"] .kdza-sl-opt.on,
+.kdza-sl-track[data-tone="wait"] .kdza-sl-opt.on{ color:var(--ky-dark); }  /* dark text on green / yellow */
+
+.kdza-slider.kdza-locked .kdza-sl-opt{ cursor:default; }
+
+/* Native range inputs, if a form uses them */
+input[type="range"]{ accent-color:var(--ky-purple); }
+
+
+/*------------------------------------------------ 10. NOTES, CHIPS AND TILES -*/
+.kdza-note{
+  margin:8px 0; padding:10px 14px; font-size:13px;
+  background:var(--ky-blue-tint); color:var(--ky-dark);
+  border-left:4px solid var(--ky-blue); border-radius:var(--ky-radius);
+}
+.kdza-note.ok,  .kdza-note.good{ background:var(--ky-green-tint);  border-left-color:var(--ky-green); }
+.kdza-note.warn{                 background:var(--ky-yellow-tint); border-left-color:var(--ky-yellow); }
+.kdza-note.bad, .kdza-note.stop{ background:var(--ky-orange-tint); border-left-color:var(--ky-orange); }
+
+.kdza-chip{
+  display:inline-block; padding:3px 12px; border-radius:var(--ky-pill);
+  font-size:12px; font-weight:700; background:var(--ky-light); color:var(--ky-dark);
+}
+.kdza-chip.ok,   .kdza-chip.good{ background:var(--ky-green);  color:var(--ky-dark); }
+.kdza-chip.warn{                  background:var(--ky-yellow); color:var(--ky-dark); }
+.kdza-chip.bad,  .kdza-chip.stop{ background:var(--ky-orange); color:var(--ky-white); }
+.kdza-chip.info{                  background:var(--ky-blue);   color:var(--ky-white); }
+
+.kdza-tiles{ display:flex; flex-wrap:wrap; gap:10px; margin:0 0 10px; padding:0 14px; }
+.kdza-tile{
+  flex:1 1 150px; background:var(--ky-light); border:1px solid var(--ky-line);
+  border-top:3px solid var(--ky-purple); border-radius:var(--ky-radius); padding:8px 12px;
+}
+.kdza-tile b{
+  display:block; font-size:11px; font-weight:700; letter-spacing:.4px;
+  text-transform:uppercase; color:var(--ky-mid);
+}
+.kdza-tile span{ display:block; font-size:15px; font-weight:700; color:var(--ky-dark); }
+
+
+/*---------------------------------------------- 11. VALIDATION AND ERRORS ---*/
+.cf-error, .cf-field .error, .cf-validation-summary, .validation-summary-errors{
+  background:var(--ky-orange-tint) !important; color:var(--ky-dark) !important;
+  border:1px solid var(--ky-orange) !important; border-left:4px solid var(--ky-orange) !important;
+  border-radius:var(--ky-radius); padding:8px 12px;
+}
+input.cf-invalid, select.cf-invalid, textarea.cf-invalid,
+.cf-field.error input, .cf-field.error select, .cf-field.error textarea{
+  border-color:var(--ky-orange) !important;
+  box-shadow:0 0 0 3px rgba(240,100,0,.18) !important;
+}
+/* Laserfiche Classic (Parsley) validation */
+input.parsley-error, select.parsley-error, textarea.parsley-error,
+input.user-error, select.user-error, textarea.user-error{
+  border-color:var(--ky-orange) !important;
+  box-shadow:0 0 0 3px rgba(240,100,0,.18) !important;
+}
+.parsley-errors-list, .parsley-errors-list li, .ws-errorbox, .ws-po-box{
+  color:var(--ky-orange) !important; font-weight:600; font-size:12px;
+}
+.kdz-err input, .kdz-err select, .kdz-err textarea{ border-color:var(--ky-orange) !important; }
+.kdz-ok  input, .kdz-ok  select, .kdz-ok  textarea{ border-color:var(--ky-green)  !important; }
+
+
+/*------------------------------------------------------------ 12. RESPONSIVE -*/
+@media (max-width:820px){
+  .c3, .c4, .c6, .c8, .c12,
+  .TwoPerLine, .ThreePerLine, .FourPerLine, .FivePerLine{ width:100%; float:none; }
+  .kdza-header{ padding:12px 14px; }
+  .kdza-pill{ margin:6px 0 0; }
+  .kdza-tile{ flex:1 1 100%; }
+}
+
+/*----------------------------------------- 13. LASERFICHE ACTION BUTTONS (v3) -
+  Classic Designer gives the task buttons these classes automatically.
+------------------------------------------------------------------------------*/
+.Submit, .Approve, .Reject, .Save{
+  border:1px solid transparent !important;
+  border-radius:var(--ky-pill) !important;
+  padding:10px 30px !important;
+  font-family:var(--ky-font); font-weight:700 !important; letter-spacing:.3px;
+  text-shadow:none !important;
+  transition:background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.Submit { background:var(--ky-purple) !important; border-color:var(--ky-purple) !important; color:var(--ky-white) !important; }
+.Approve{ background:var(--ky-green)  !important; border-color:var(--ky-green)  !important; color:var(--ky-dark)  !important; }
+.Reject { background:var(--ky-orange) !important; border-color:var(--ky-orange) !important; color:var(--ky-white) !important; }
+.Save   { background:var(--ky-white)  !important; border-color:var(--ky-purple) !important; color:var(--ky-purple) !important; }
+.Submit:hover, .Approve:hover, .Reject:hover, .Save:hover{
+  background:var(--ky-band) !important; border-color:var(--ky-band) !important; color:var(--ky-dark) !important;
+}
+.Submit:focus, .Approve:focus, .Reject:focus, .Save:focus{ outline:none; box-shadow:var(--ky-focus) !important; }
+
+/*----------------------------------------- 14. DEFAULT COMMENT BOX HIDDEN (v3) -
+  Hides Laserfiche's own task comment area; forms use their own comment field.
+  Custom cards with class kdza-comments are NOT affected.
+------------------------------------------------------------------------------*/
+#comments, #commentSection, #commentsSection,
+.comment-section, .comments-section, .cf-comment-section, .cf-comments,
+.form-comment, .formComments, .task-comment, .lf-comment-box,
+textarea#comment, textarea[name="comment"], textarea[name="comments"],
+label[for="comment"], label[for="comments"]{ display:none !important; }
+
+/* Utility: hide a field but keep it in the form so it still submits */
+.kdzaHide, .kdz-hide{
+  position:absolute !important; left:-9999px !important; width:1px; height:1px; overflow:hidden;
+}

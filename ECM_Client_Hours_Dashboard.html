@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECM Client Hours Dashboard</title>
+<style>
+:root{--bg:#f3f2f1;--card:#fff;--ink:#252423;--mut:#605e5c;--line:#e1dfdd;--bill:#2e9e5b;--non:#5b3fa0;--acc:#0f6cbd;--warn:#f2a900}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13px}
+header{background:linear-gradient(90deg,#3b2a78,#0f6cbd);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:20px;font-weight:600}header small{opacity:.85}
+button{font:inherit;cursor:pointer}
+.reset{background:#fff;color:#3b2a78;border:0;border-radius:4px;padding:7px 14px;font-weight:600}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:14px;padding:14px;max-width:1500px;margin:auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.panel{padding:14px;align-self:start}
+.panel h3{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}.panel h3:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:#faf9f8;border-radius:3px;padding:4px 8px;font-size:12px}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{flex:1;border:0;background:#faf9f8;padding:6px 4px;border-right:1px solid var(--line);font-size:12px}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--non);color:#fff}
+input[type=search]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:4px;font:inherit}
+.list{max-height:260px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:4px}
+.list label{display:flex;gap:6px;align-items:center;padding:4px 8px;border-bottom:1px solid #f3f2f1;cursor:pointer}
+.list label:hover{background:#f3f2f1}
+.main{display:grid;gap:14px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.kpi{padding:12px 14px;border-left:4px solid var(--acc)}.kpi .l{color:var(--mut);font-size:12px}.kpi .v{font-size:24px;font-weight:600;margin-top:4px}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:14px}@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+.card{padding:12px 14px;min-width:0}.card h2{margin:0 0 8px;font-size:14px;font-weight:600}
+.card .hint{color:var(--mut);font-size:11px;font-weight:400}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mut);margin-bottom:4px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+svg text{font-family:inherit}
+.bar{cursor:pointer}.bar:hover{opacity:.8}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:#f3f2f1;text-align:left;padding:7px 8px;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid #f3f2f1}td.n,th.n{text-align:right}
+tfoot td{font-weight:600;background:#faf9f8;position:sticky;bottom:0}
+.tw{max-height:380px;overflow:auto}
+.tag{font-size:11px;padding:1px 6px;border-radius:8px;background:#e8e3f6;color:var(--non)}.tag.c{background:#dff3e7;color:var(--bill)}
+#tip{position:fixed;pointer-events:none;background:#252423;color:#fff;padding:6px 9px;border-radius:4px;font-size:12px;display:none;z-index:9;line-height:1.5}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+</style></head><body>
+<header><div><h1>ECM Client Hours Dashboard</h1><small>Billable vs non-billable time per month and client &middot; shown in hours and minutes</small></div><button class="reset" id="reset" type="button">Reset filters</button></header>
+<div class="layout">
+<aside class="panel">
+<h3>Year</h3><div class="chips" id="fYear"></div>
+<h3>Month</h3><div class="chips" id="fMonth"></div>
+<h3>Division</h3><div class="chips" id="fDiv"></div>
+<h3>Client type</h3><div class="seg" id="fType"><button type="button" data-v="All" class="on">All</button><button type="button" data-v="Client">Clients</button><button type="button" data-v="Internal">Internal</button></div>
+<h3>Hours shown</h3><div class="seg" id="fMeasure"><button type="button" data-v="both" class="on">Both</button><button type="button" data-v="bill">Billable</button><button type="button" data-v="non">Non-bill</button></div>
+<h3>Customer</h3><input type="search" id="q" placeholder="Search customer..."><div class="list" id="fCust"></div>
+</aside>
+<div class="main">
+<div class="kpis" id="kpis"></div>
+<div class="grid2">
+<div class="card"><h2>Hours by month <span class="hint">- click a column to filter</span></h2><div class="legend" id="leg1"></div><div id="cMonth"></div></div>
+<div class="card"><h2>Billable vs non-billable</h2><div id="cDonut"></div></div>
+</div>
+<div class="card"><h2>Top 10 customers <span class="hint">- click a bar to filter</span></h2><div class="legend" id="leg2"></div><div id="cTop"></div></div>
+<div class="card"><h2>Detail <span class="hint">- click a header to sort</span></h2><div class="tw" id="tbl"></div></div>
+</div></div>
+<div id="tip"></div>
+<script>
+(function(){
+var D=[[2026,1,"ECM","BMW Nelspruit","Client",60,84],[2026,1,"ECM","Bradian Logistics Solutions","Client",0,0],[2026,1,"ECM","Gap Infrastructure Corporation","Client",0,120],[2026,1,"ECM","Inter","Client",0,240],[2026,1,"ECM","KDZA_Direct Sales Process","Internal",0,1296],[2026,1,"ECM","KDZA_Fleet Processes","Internal",0,240],[2026,1,"ECM","KDZA_Internal","Internal",0,480],[2026,1,"ECM","KDZA_Internal non-billable","Internal",0,3987],[2026,1,"ECM","KDZA_Internal System Development","Internal",0,2112],[2026,1,"ECM","KDZA_Partner Invoices","Internal",0,3180],[2026,1,"ECM","KDZA_PowerBI","Internal",0,3318],[2026,1,"ECM","KDZA_Square9","Internal",0,10383],[2026,1,"ECM","Lebone Media (Pty) Ltd","Client",9,0],[2026,1,"ECM","Nkomati Nickel Mine","Client",0,0],[2026,1,"ECM","Vilanculos Timber and Construction CC","Client",0,0],[2026,2,"ECM","Bradian Logistics Solutions","Client",0,60],[2026,2,"ECM","Gap Infrastructure Corporation","Client",0,18],[2026,2,"ECM","KDZA_Assets","Internal",0,120],[2026,2,"ECM","KDZA_Direct Sales Process","Internal",0,1800],[2026,2,"ECM","KDZA_Fleet Processes","Internal",0,120],[2026,2,"ECM","KDZA_Internal non-billable","Internal",0,9666],[2026,2,"ECM","KDZA_Internal System Development","Internal",0,7086],[2026,2,"ECM","KDZA_Partner Invoices","Internal",0,3960],[2026,2,"ECM","KDZA_PowerBI","Internal",0,3450],[2026,2,"ECM","KDZA_Square9","Internal",0,12234],[2026,2,"ECM","LCS Logistics (PTY) LTD","Client",0,0],[2026,2,"ECM","Leaf Technologies","Client",0,120],[2026,2,"ECM","OMNI Technologies","Client",0,60],[2026,2,"ECM","Vilanculos Timber and Construction CC","Client",0,60],[2026,3,"ECM","Africa Pipe","Client",0,876],[2026,3,"ECM","Ampath","Client",0,960],[2026,3,"ECM","BMW Nelspruit","Client",0,0],[2026,3,"ECM","Bradian Logistics Solutions","Client",60,0],[2026,3,"ECM","Gap Infrastructure Corporation","Client",0,240],[2026,3,"ECM","Harith General Partner","Client",0,345],[2026,3,"ECM","ITqulate Systems","Client",0,480],[2026,3,"ECM","KDZA_Direct Sales Process","Internal",0,1152],[2026,3,"ECM","KDZA_Fleet Processes","Internal",0,1596],[2026,3,"ECM","KDZA_Internal non-billable","Internal",756,6099],[2026,3,"ECM","KDZA_Internal System Development","Internal",0,2634],[2026,3,"ECM","KDZA_Partner Invoices","Internal",0,8376],[2026,3,"ECM","KDZA_PowerBI","Internal",0,2010],[2026,3,"ECM","KDZA_Square9","Internal",318,7641],[2026,3,"ECM","Leaf Technologies","Client",180,60],[2026,3,"ECM","Lebone Media (Pty) Ltd","Client",0,798],[2026,3,"ECM","MPU Copiers","Client",300,540],[2026,3,"ECM","Strategy Stables","Client",120,0],[2026,3,"ECM","Vilanculos Timber and Construction CC","Client",0,300],[2026,4,"ECM","Africa Pipe","Client",0,300],[2026,4,"ECM","Ampath","Client",0,300],[2026,4,"ECM","Gap Infrastructure Corporation","Client",0,120],[2026,4,"ECM","KDZA_Direct Sales Process","Internal",0,1020],[2026,4,"ECM","KDZA_Fleet Processes","Internal",0,1854],[2026,4,"ECM","KDZA_Internal non-billable","Internal",0,5370],[2026,4,"ECM","KDZA_Internal System Development","Internal",0,1236],[2026,4,"ECM","KDZA_Partner Invoices","Internal",0,4878],[2026,4,"ECM","KDZA_PowerBI","Internal",0,600],[2026,4,"ECM","KDZA_Square9","Internal",0,4160],[2026,4,"ECM","LCS Logistics (PTY) LTD","Client",0,36],[2026,4,"ECM","Leaf Technologies","Client",240,0],[2026,4,"ECM","MPU Copiers","Client",1742,480],[2026,4,"ECM","MPU Group","Client",540,0],[2026,4,"ECM","Strategy Stables","Client",0,18],[2026,4,"ECM","Vilanculos Timber and Construction CC","Client",60,840],[2026,5,"ECM","Africa Pipe","Client",0,180],[2026,5,"ECM","Bradian Logistics Solutions","Client",0,60],[2026,5,"ECM","CopyStar (PTY) Ltd","Client",60,240],[2026,5,"ECM","Gap Infrastructure Corporation","Client",9,540],[2026,5,"ECM","internal","Internal",0,180],[2026,5,"ECM","ITqulate Systems","Client",0,4812],[2026,5,"ECM","KDZA_Direct Sales Process","Internal",0,540],[2026,5,"ECM","KDZA_Internal non-billable","Internal",360,9869],[2026,5,"ECM","KDZA_Internal System Development","Internal",0,1938],[2026,5,"ECM","KDZA_Partner Invoices","Internal",0,4260],[2026,5,"ECM","KDZA_PowerBI","Internal",0,1998],[2026,5,"ECM","KDZA_Square9","Internal",0,8010],[2026,5,"ECM","Kyocera Document Solutions South Africa (PTY) Ltd","Internal",0,180],[2026,5,"ECM","Lebone Media (Pty) Ltd","Client",240,120],[2026,5,"ECM","MIT","Client",300,0],[2026,5,"ECM","MPU Group","Client",960,0],[2026,5,"ECM","Nkomati Nickel Mine","Client",60,0],[2026,5,"ECM","OMNI Technologies","Client",0,18],[2026,5,"ECM","PinPoint","Client",870,1578],[2026,5,"ECM","SCINTL_PinPoint","Client",1764,60],[2026,5,"ECM","Strategy Stables","Client",60,0],[2026,5,"ECM","Vilanculos Timber and Construction CC","Client",240,0],[2026,6,"ECM","Africa Pipe","Client",120,1620],[2026,6,"ECM","CBS","Client",0,120],[2026,6,"ECM","CopyStar (PTY) Ltd","Client",0,120],[2026,6,"ECM","Gap Infrastructure Corporation","Client",270,30],[2026,6,"ECM","ITqulate Systems","Client",120,720],[2026,6,"ECM","KDZA_Ampath","Internal",0,840],[2026,6,"ECM","KDZA_Direct Sales Process","Internal",0,420],[2026,6,"ECM","KDZA_Internal","Internal",0,2400],[2026,6,"ECM","KDZA_Internal non-billable","Internal",0,5742],[2026,6,"ECM","KDZA_Internal System Development","Internal",0,480],[2026,6,"ECM","KDZA_Partner Invoices","Internal",0,4800],[2026,6,"ECM","KDZA_PowerBI","Internal",0,840],[2026,6,"ECM","KDZA_Square9","Internal",0,2478],[2026,6,"ECM","Lebone Media (Pty) Ltd","Client",9,18],[2026,6,"ECM","MPU Group","Client",0,240],[2026,6,"ECM","PinPoint","Client",6895,2030],[2026,6,"ECM","SCINTL_PinPoint","Client",4480,0],[2026,6,"ECM","Strategy Stables","Client",240,60],[2026,7,"ECM","Africa Pipe","Client",3177,2061],[2026,7,"ECM","Gap Infrastructure Corporation","Client",0,240],[2026,7,"ECM","ITqulate Systems","Client",0,180],[2026,7,"ECM","KDZA_Ampath","Internal",0,480],[2026,7,"ECM","KDZA_Direct Sales Process","Internal",0,744],[2026,7,"ECM","KDZA_Internal non-billable","Internal",0,3996],[2026,7,"ECM","KDZA_Internal System Development","Internal",0,1800],[2026,7,"ECM","KDZA_Partner Invoices","Internal",0,6180],[2026,7,"ECM","KDZA_PowerBI","Internal",0,4914],[2026,7,"ECM","KDZA_Square9","Internal",0,6924],[2026,7,"ECM","Kyocera Document Solutions South Africa (PTY) Ltd","Internal",0,120],[2026,7,"ECM","LCS Logistics (PTY) LTD","Client",60,60],[2026,7,"ECM","Lebone Media (Pty) Ltd","Client",858,300],[2026,7,"ECM","MPU Copiers","Client",0,60],[2026,7,"ECM","Office Cor","Client",480,0],[2026,7,"ECM","OMNI Technologies","Client",780,300],[2026,7,"ECM","PinPoint","Client",683,960],[2026,8,"ECM","Africa Pipe","Client",1494,3855],[2026,8,"ECM","BMW Nelspruit","Client",0,240],[2026,8,"ECM","Contour Logistics","Client",240,804],[2026,8,"ECM","CopyStar (PTY) Ltd","Client",0,60],[2026,8,"ECM","ITqulate Systems","Client",450,1620],[2026,8,"ECM","KDZA_Ampath","Internal",0,360],[2026,8,"ECM","KDZA_Direct Sales Process","Internal",0,1398],[2026,8,"ECM","KDZA_Internal non-billable","Internal",0,11579],[2026,8,"ECM","KDZA_Internal System Development","Internal",0,2322],[2026,8,"ECM","KDZA_Partner Invoices","Internal",0,4116],[2026,8,"ECM","KDZA_PowerBI","Internal",0,7980],[2026,8,"ECM","KDZA_Square9","Internal",0,4518],[2026,8,"ECM","LCS Logistics (PTY) LTD","Client",0,60],[2026,8,"ECM","Lebone Media (Pty) Ltd","Client",240,120],[2026,8,"ECM","Meyerton Engineering","Client",0,480],[2026,8,"ECM","Office Cor","Client",660,120],[2026,8,"ECM","OfficeCor","Client",0,720],[2026,8,"ECM","OMNI Technologies","Client",0,480],[2026,8,"ECM","PinPoint","Client",0,60],[2026,8,"ECM","Ronmar","Client",0,480],[2026,8,"ECM","Vilanculos Timber and Construction CC","Client",60,0],[2026,9,"ECM","Africa Pipe","Client",710,3753],[2026,9,"ECM","BMW Emalahleni","Client",0,60],[2026,9,"ECM","BMW Nelspruit","Client",0,120],[2026,9,"ECM","Bradian Logistics Solutions","Client",0,120],[2026,9,"ECM","Contour Logistics","Client",0,120],[2026,9,"ECM","CopyStar (PTY) Ltd","Client",240,0],[2026,9,"ECM","Gap Infrastructure Corporation","Client",0,510],[2026,9,"ECM","ITqulate Systems","Client",0,60],[2026,9,"ECM","KDZA_Direct Sales Process","Internal",0,5340],[2026,9,"ECM","KDZA_Internal non-billable","Internal",0,15639],[2026,9,"ECM","KDZA_Internal System Development","Internal",0,3720],[2026,9,"ECM","KDZA_Partner Invoices","Internal",0,4725],[2026,9,"ECM","KDZA_PowerBI","Internal",0,2280],[2026,9,"ECM","KDZA_Square9","Internal",0,960],[2026,9,"ECM","Kyocera Document Solutions South Africa (PTY) Ltd","Internal",0,420],[2026,9,"ECM","OMNI Technologies","Client",0,960],[2026,9,"ECM","PinPoint","Client",0,240],[2026,9,"ECM","Vilanculos Timber and Construction CC","Client",240,78],[2026,10,"ECM","123 MDS","Client",0,120],[2026,10,"ECM","AAD Group","Client",0,90],[2026,10,"ECM","Accessworld","Client",0,60],[2026,10,"ECM","AES","Client",0,120],[2026,10,"ECM","Africa Pipe","Client",240,2775],[2026,10,"ECM","Bradian Logistics Solutions","Client",0,120],[2026,10,"ECM","CBE","Client",0,450],[2026,10,"ECM","Contour Logistics","Client",0,3180],[2026,10,"ECM","Gap Infrastructure Corporation","Client",0,450],[2026,10,"ECM","Gauteng Economic Development","Client",0,360],[2026,10,"ECM","KDZA_Direct Sales Process","Internal",0,5820],[2026,10,"ECM","KDZA_Fleet Processes","Internal",0,1050],[2026,10,"ECM","KDZA_Internal","Internal",0,1920],[2026,10,"ECM","KDZA_Internal non-billable","Internal",0,10136],[2026,10,"ECM","KDZA_Internal System Development","Internal",0,7710],[2026,10,"ECM","KDZA_Partner Invoices","Internal",0,4755],[2026,10,"ECM","KDZA_PowerBI","Internal",0,675],[2026,10,"ECM","Kyocera Document Solutions South Africa (PTY) Ltd","Internal",0,180],[2026,10,"ECM","LCS Logistics (PTY) LTD","Client",0,180],[2026,10,"ECM","Netrec (Pty) Ltd","Client",0,405],[2026,10,"ECM","non","Internal",0,78],[2026,10,"ECM","OMNI Technologies","Client",0,210],[2026,10,"ECM","Picardi Rebel","Client",60,0],[2026,10,"ECM","Vilanculos Timber and Construction CC","Client",240,60],[2026,11,"ECM","Africa Pipe","Client",0,810],[2026,11,"ECM","BMW Nelspruit","Client",0,60],[2026,11,"ECM","Bradian Logistics Solutions","Client",0,78],[2026,11,"ECM","Contour Logistics","Client",720,1980],[2026,11,"ECM","Gap Infrastructure Corporation","Client",0,60],[2026,11,"ECM","ITqulate Systems","Client",0,120],[2026,11,"ECM","KDZA_Fleet Processes","Internal",0,180],[2026,11,"ECM","KDZA_Internal","Internal",0,5280],[2026,11,"ECM","KDZA_Internal non-billable","Internal",0,5904],[2026,11,"ECM","KDZA_Internal System Development","Internal",0,1740],[2026,11,"ECM","KDZA_Meter Readings","Internal",0,1815],[2026,11,"ECM","KDZA_Partner Invoices","Internal",0,3318],[2026,11,"ECM","KDZA_Partner Program","Internal",0,390],[2026,11,"ECM","KDZA_PowerBI","Internal",0,1995],[2026,11,"ECM","Leaf Technologies","Client",0,60],[2026,11,"ECM","Lebone Media (Pty) Ltd","Client",30,1560],[2026,11,"ECM","Picardi Rebel","Client",60,0],[2026,11,"ECM","Vilanculos Timber and Construction CC","Client",180,0]];
+var MN=['','January','February','March','April','May','June','July','August','September','October','November','December'];
+var S={years:new Set(),months:new Set(),divs:new Set(),type:'All',measure:'both',cust:new Set(),q:'',sort:{k:'m',d:1}};
+var $=function(i){return document.getElementById(i)};
+function fmt(m){m=Math.round(m);return Math.floor(m/60)+'h '+('0'+(m%60)).slice(-2)+'m'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var years=[...new Set(D.map(r=>r[0]))].sort(),months=[...new Set(D.map(r=>r[1]))].sort((a,b)=>a-b),divs=[...new Set(D.map(r=>r[2]))].sort();
+var custs=[...new Set(D.map(r=>r[3]))].sort(function(a,b){return a.localeCompare(b)});
+function filt(skip){return D.filter(function(r){
+ if(S.years.size&&!S.years.has(r[0]))return false;
+ if(skip!=='m'&&S.months.size&&!S.months.has(r[1]))return false;
+ if(S.divs.size&&!S.divs.has(r[2]))return false;
+ if(S.type!=='All'&&r[4]!==S.type)return false;
+ if(skip!=='c'&&S.cust.size&&!S.cust.has(r[3]))return false;
+ return true})}
+function sum(rows){var b=0,n=0;rows.forEach(function(r){b+=r[5];n+=r[6]});return{b:b,n:n,t:b+n}}
+function chips(id,vals,set,lab){var el=$(id);el.innerHTML='';vals.forEach(function(v){var b=document.createElement('button');b.type='button';b.className='chip'+(set.has(v)?' on':'');b.textContent=lab?lab(v):v;b.onclick=function(){set.has(v)?set.delete(v):set.add(v);render()};el.appendChild(b)})}
+function seg(id,key){[].forEach.call($(id).children,function(b){b.className=(S[key]===b.dataset.v)?'on':'';b.onclick=function(){S[key]=b.dataset.v;render()}})}
+var tip=$('tip');
+function showTip(e,h){tip.innerHTML=h;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-220)+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.display='none'}
+function bind(el,h){el.addEventListener('mousemove',function(e){showTip(e,h)});el.addEventListener('mouseleave',hideTip)}
+function series(){return S.measure==='both'?['b','n']:[S.measure==='bill'?'b':'n']}
+var COL={b:'#2e9e5b',n:'#5b3fa0'},NAME={b:'Billable',n:'Non-billable'};
+function legend(id){$(id).innerHTML=series().map(function(k){return '<span><i style="background:'+COL[k]+'"></i>'+NAME[k]+'</span>'}).join('')}
+
+function renderFilters(){
+ chips('fYear',years,S.years);chips('fMonth',months,S.months,function(m){return MN[m].slice(0,3)});chips('fDiv',divs,S.divs);
+ seg('fType','type');seg('fMeasure','measure');
+ var q=S.q.toLowerCase(),el=$('fCust');el.innerHTML='';
+ custs.filter(function(c){return c.toLowerCase().indexOf(q)>-1}).forEach(function(c){
+  var l=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=S.cust.has(c);
+  cb.onchange=function(){cb.checked?S.cust.add(c):S.cust.delete(c);render()};
+  l.appendChild(cb);l.appendChild(document.createTextNode(c));el.appendChild(l)})}
+
+function renderKpis(rows){
+ var s=sum(rows),cl=new Set(rows.filter(function(r){return r[4]==='Client'&&r[5]+r[6]>0}).map(function(r){return r[3]})).size;
+ var pct=s.t?(s.b/s.t*100).toFixed(1)+'%':'0.0%';
+ var k=[['Total time',fmt(s.t),'#0f6cbd'],['Billable time',fmt(s.b),'#2e9e5b'],['Non-billable time',fmt(s.n),'#5b3fa0'],['Billable %',pct,'#f2a900'],['Active clients',cl,'#d83b01']];
+ $('kpis').innerHTML=k.map(function(x){return '<div class="card kpi" style="border-left-color:'+x[2]+'"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'}).join('')}
+
+function renderMonth(){
+ legend('leg1');var rows=filt('m'),ser=series(),W=640,H=280,L=52,B=28,T=10,R=8;
+ var by={};months.forEach(function(m){by[m]={b:0,n:0}});rows.forEach(function(r){by[r[1]].b+=r[5];by[r[1]].n+=r[6]});
+ var mx=1;months.forEach(function(m){var v=0;ser.forEach(function(k){v+=by[m][k]});mx=Math.max(mx,v)});
+ var mh=mx/60,nice=[1,2,5,10,20,25,50,100,200,250,500,1000].find(function(x){return mh/x<=5})||1000,step=nice*60;mx=Math.ceil(mx/step)*step;
+ var pw=W-L-R,ph=H-T-B,bw=pw/months.length,s='<svg viewBox="0 0 '+W+' '+H+'" width="100%">';
+ for(var v=0;v<=mx;v+=step){var y=T+ph-v/mx*ph;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e1dfdd"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#605e5c">'+Math.round(v/60)+'h</text>'}
+ months.forEach(function(m,i){var x=L+i*bw+bw*.16,w=bw*.68,y0=T+ph,sel=S.months.size===0||S.months.has(m);
+  ser.forEach(function(k){var h=by[m][k]/mx*ph;y0-=h;s+='<rect class="bar" data-m="'+m+'" data-k="'+k+'" x="'+x+'" y="'+y0+'" width="'+w+'" height="'+Math.max(h,0)+'" fill="'+COL[k]+'" opacity="'+(sel?1:.35)+'"/>'});
+  s+='<rect class="bar" data-m="'+m+'" data-t="1" x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+ph+'" fill="transparent"/>';
+  s+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="10" fill="#605e5c">'+MN[m].slice(0,3)+'</text>'});
+ s+='</svg>';$('cMonth').innerHTML=s;
+ [].forEach.call($('cMonth').querySelectorAll('[data-t]'),function(el){var m=+el.dataset.m;
+  el.onclick=function(){S.months.has(m)?S.months.delete(m):S.months.add(m);render()};
+  bind(el,'<b>'+MN[m]+'</b><br>Billable: '+fmt(by[m].b)+'<br>Non-billable: '+fmt(by[m].n)+'<br>Total: '+fmt(by[m].b+by[m].n))})}
+
+function renderDonut(rows){
+ var s=sum(rows),r=70,c=2*Math.PI*r,pb=s.t?s.b/s.t:0;
+ var h='<svg viewBox="0 0 260 200" width="100%"><g transform="translate(130,100) rotate(-90)"><circle r="'+r+'" fill="none" stroke="'+COL.n+'" stroke-width="28"/><circle r="'+r+'" fill="none" stroke="'+COL.b+'" stroke-width="28" stroke-dasharray="'+(pb*c)+' '+c+'"/></g>';
+ h+='<text x="130" y="97" text-anchor="middle" font-size="22" font-weight="600">'+(pb*100).toFixed(1)+'%</text><text x="130" y="115" text-anchor="middle" font-size="11" fill="#605e5c">billable</text></svg>';
+ h+='<div style="line-height:1.9"><span style="color:'+COL.b+'">&#9632;</span> Billable <b>'+fmt(s.b)+'</b><br><span style="color:'+COL.n+'">&#9632;</span> Non-billable <b>'+fmt(s.n)+'</b></div>';
+ $('cDonut').innerHTML=h}
+
+function renderTop(){
+ legend('leg2');var rows=filt('c'),ser=series(),by={};
+ rows.forEach(function(r){var o=by[r[3]]||(by[r[3]]={b:0,n:0});o.b+=r[5];o.n+=r[6]});
+ var arr=Object.keys(by).map(function(k){var v=0;ser.forEach(function(x){v+=by[k][x]});return{n:k,b:by[k].b,nb:by[k].n,v:v}}).filter(function(x){return x.v>0}).sort(function(a,b){return b.v-a.v}).slice(0,10);
+ if(!arr.length){$('cTop').innerHTML='<div class="empty">No data for the current filters</div>';return}
+ var mx=arr[0].v,W=1000,rh=28,L=230,R=80,H=arr.length*rh+6,s='<svg viewBox="0 0 '+W+' '+H+'" width="100%">';
+ arr.forEach(function(a,i){var y=i*rh+4,x=L,sel=S.cust.size===0||S.cust.has(a.n),nm=a.n.length>28?a.n.slice(0,27)+'...':a.n;
+  s+='<text x="'+(L-8)+'" y="'+(y+16)+'" text-anchor="end" font-size="11">'+esc(nm)+'</text>';
+  ser.forEach(function(k){var v=k==='b'?a.b:a.nb,w=v/mx*(W-L-R);s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+COL[k]+'" opacity="'+(sel?1:.35)+'"/>';x+=w});
+  s+='<text x="'+(x+5)+'" y="'+(y+15)+'" font-size="11" fill="#605e5c">'+fmt(a.v)+'</text>';
+  s+='<rect class="bar" data-c="'+i+'" x="0" y="'+y+'" width="'+W+'" height="'+rh+'" fill="transparent"/>'});
+ s+='</svg>';$('cTop').innerHTML=s;
+ [].forEach.call($('cTop').querySelectorAll('[data-c]'),function(el){var a=arr[+el.dataset.c];
+  el.onclick=function(){S.cust.has(a.n)?S.cust.delete(a.n):S.cust.add(a.n);render()};
+  bind(el,'<b>'+esc(a.n)+'</b><br>Billable: '+fmt(a.b)+'<br>Non-billable: '+fmt(a.nb)+'<br>Total: '+fmt(a.b+a.nb))})}
+
+function renderTable(rows){
+ var data=rows.map(function(r){return{m:r[1],c:r[3],t:r[4],b:r[5],n:r[6],T:r[5]+r[6]}});
+ var k=S.sort.k,d=S.sort.d;
+ data.sort(function(a,b){var x=a[k],y=b[k],c=typeof x==='string'?x.localeCompare(y):x-y;if(c===0&&k==='m')c=b.T-a.T;return c*d});
+ var cols=[['m','Month'],['c','Customer'],['t','Type'],['b','Billable','n'],['n','Non-billable','n'],['T','Total','n']];
+ var h='<table><thead><tr>'+cols.map(function(c){return '<th data-k="'+c[0]+'" class="'+(c[2]||'')+'">'+c[1]+(S.sort.k===c[0]?(S.sort.d>0?' &#9650;':' &#9660;'):'')+'</th>'}).join('')+'</tr></thead><tbody>';
+ data.forEach(function(r){h+='<tr><td>'+MN[r.m]+'</td><td>'+esc(r.c)+'</td><td><span class="tag '+(r.t==='Client'?'c':'')+'">'+r.t+'</span></td><td class="n">'+fmt(r.b)+'</td><td class="n">'+fmt(r.n)+'</td><td class="n">'+fmt(r.T)+'</td></tr>'});
+ var s=sum(rows);h+='</tbody><tfoot><tr><td colspan="3">Total ('+data.length+' rows)</td><td class="n">'+fmt(s.b)+'</td><td class="n">'+fmt(s.n)+'</td><td class="n">'+fmt(s.t)+'</td></tr></tfoot></table>';
+ if(!data.length)h='<div class="empty">No data for the current filters</div>';
+ $('tbl').innerHTML=h;
+ [].forEach.call($('tbl').querySelectorAll('th'),function(th){th.onclick=function(){var kk=th.dataset.k;S.sort=S.sort.k===kk?{k:kk,d:-S.sort.d}:{k:kk,d:(kk==='m'||kk==='c'||kk==='t')?1:-1};renderTable(filt())}})}
+
+function render(){var rows=filt();renderFilters();renderKpis(rows);renderMonth();renderDonut(rows);renderTop();renderTable(rows)}
+$('q').addEventListener('input',function(e){S.q=e.target.value;renderFilters()});
+$('reset').onclick=function(){S.years.clear();S.months.clear();S.divs.clear();S.cust.clear();S.type='All';S.measure='both';S.q='';$('q').value='';S.sort={k:'m',d:1};render()};
+render();
+})();
+</script></body></html>
